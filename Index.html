@@ -66,6 +66,12 @@ input, textarea {
     <p>What kind of business are you interested in?</p>
     <input id="interest" placeholder="Example: Online businesses">
     <button onclick="saveIdea()">Save business interest</button>
+    <div class="card">
+  <h2>Talk to J.A.R.V.I.S</h2>
+  <div id="chat"></div>
+  <input id="message" placeholder="Ask Jarvis anything...">
+  <button onclick="sendMessage()">Send message</button>
+</div>
     <div id="ideas"></div>
   </section>
 
@@ -135,6 +141,41 @@ showIdeas();
 showTasks();
 document.getElementById("goal").value =
   localStorage.getItem("jarvisGoal") || "";
+  
+async function sendMessage() {
+  const input = document.getElementById("message");
+  const chat = document.getElementById("chat");
+  const message = input.value.trim();
+
+  if (!message) return;
+
+  const user = document.createElement("p");
+  user.textContent = "You: " + message;
+  chat.appendChild(user);
+
+  input.value = "";
+
+  const reply = document.createElement("p");
+  reply.textContent = "J.A.R.V.I.S: Thinking...";
+  chat.appendChild(reply);
+
+  try {
+    const response = await fetch("/.netlify/functions/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message })
+    });
+
+    const data = await response.json();
+
+    reply.textContent = "J.A.R.V.I.S: " +
+      (data.answer || data.error || "Something went wrong.");
+
+  } catch (error) {
+    reply.textContent = "J.A.R.V.I.S: Connection failed.";
+  }
+}
+
 </script>
 </body>
 </html>
