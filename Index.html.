@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>J.A.R.V.I.S</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #080d14;
+  color: #e5faff;
+  font-family: Arial, sans-serif;
+}
+header {
+  padding: 24px 18px;
+  border-bottom: 1px solid #123344;
+}
+h1 { color: #00e5ff; letter-spacing: 4px; }
+main { padding: 18px; max-width: 700px; margin: auto; }
+.card {
+  background: #101b27;
+  border: 1px solid #17465b;
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 16px;
+}
+h2 { color: #00d9ff; }
+button {
+  background: #00cce8;
+  border: 0;
+  border-radius: 9px;
+  padding: 12px;
+  font-weight: bold;
+  width: 100%;
+  margin-top: 10px;
+}
+input, textarea {
+  width: 100%;
+  padding: 13px;
+  margin-top: 8px;
+  background: #08121d;
+  border: 1px solid #24516a;
+  color: white;
+  border-radius: 8px;
+}
+#ideas { white-space: pre-wrap; }
+.small { color: #83a7b8; font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>J.A.R.V.I.S</h1>
+  <div class="small">PERSONAL BUSINESS ASSISTANT</div>
+  <p>System status: <span style="color:#00ff9d">ONLINE</span></p>
+</header>
+<main>
+  <section class="card">
+    <h2>Welcome back</h2>
+    <p>Your business journey starts here.</p>
+    <p class="small">AI connection: Not configured yet</p>
+  </section>
+
+  <section class="card">
+    <h2>Business Discovery</h2>
+    <p>What kind of business are you interested in?</p>
+    <input id="interest" placeholder="Example: Online businesses">
+    <button onclick="saveIdea()">Save business interest</button>
+    <div id="ideas"></div>
+  </section>
+
+  <section class="card">
+    <h2>Business Goals</h2>
+    <textarea id="goal" placeholder="Write your business goals..."></textarea>
+    <button onclick="saveGoal()">Save goal</button>
+    <p id="goalStatus" class="small"></p>
+  </section>
+
+  <section class="card">
+    <h2>Daily Tasks</h2>
+    <input id="task" placeholder="Enter a task">
+    <button onclick="addTask()">Add task</button>
+    <div id="tasks"></div>
+  </section>
+</main>
+
+<script>
+function getData(key) {
+  return JSON.parse(localStorage.getItem(key) || "[]");
+}
+
+function saveIdea() {
+  const value = document.getElementById("interest").value.trim();
+  if (!value) return;
+  const ideas = getData("jarvisIdeas");
+  ideas.push(value);
+  localStorage.setItem("jarvisIdeas", JSON.stringify(ideas));
+  document.getElementById("interest").value = "";
+  showIdeas();
+}
+
+function showIdeas() {
+  document.getElementById("ideas").textContent =
+    getData("jarvisIdeas").map(x => "• " + x).join("\n");
+}
+
+function saveGoal() {
+  localStorage.setItem("jarvisGoal",
+    document.getElementById("goal").value);
+  document.getElementById("goalStatus").textContent = "Goal saved.";
+}
+
+function addTask() {
+  const input = document.getElementById("task");
+  if (!input.value.trim()) return;
+  const tasks = getData("jarvisTasks");
+  tasks.push(input.value.trim());
+  localStorage.setItem("jarvisTasks", JSON.stringify(tasks));
+  input.value = "";
+  showTasks();
+}
+
+function showTasks() {
+  const tasks = getData("jarvisTasks");
+  const area = document.getElementById("tasks");
+  area.replaceChildren();
+  tasks.forEach((task, i) => {
+    const p = document.createElement("p");
+    p.textContent = "□ " + task;
+    area.appendChild(p);
+  });
+}
+
+showIdeas();
+showTasks();
+document.getElementById("goal").value =
+  localStorage.getItem("jarvisGoal") || "";
+</script>
+</body>
+</html>
